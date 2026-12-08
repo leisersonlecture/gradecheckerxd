@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade Tracker</title>
+<style>
+:root{--blue:#2f6df0;--violet:#6a3df0;--line:#e1e4f0;--bg:#f2f4fb;--ink:#1e2340;--mut:#68708f}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 "Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(90deg,#6a3df0,#2f6df0 55%,#12b5cb);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap;box-shadow:0 2px 10px #2f3a8f40}
+header h1{font-size:19px;margin:0;font-weight:700;flex:1}
+header button{background:#ffffff26;color:#fff;border:1px solid #fff6;border-radius:6px;padding:5px 10px;cursor:pointer}
+.hg{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:8px;padding:3px 10px}.hg .stars{width:100px;height:20px}
+.shell{display:grid;grid-template-columns:250px 1fr;gap:16px;max-width:1200px;margin:16px auto;padding:0 14px;align-items:start}
+@media(max-width:760px){.shell{grid-template-columns:1fr}}
+.side{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 0;box-shadow:0 2px 8px #2f3a8f14}
+.nv{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;cursor:pointer;border-left:4px solid transparent}
+.nv:hover{background:#f4f2ff}.nv.on{background:linear-gradient(90deg,#6a3df022,#2f6df00d);border-left-color:var(--violet);color:var(--violet);font-weight:600}
+.nv b{color:var(--mut)}
+.yr{padding:10px 14px 3px;font-size:12px;font-weight:700;color:var(--violet);text-transform:uppercase;letter-spacing:.5px}
+.add{padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px}.add .yr{padding:6px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 2px 8px #2f3a8f14}
+.hd{background:linear-gradient(90deg,#6a3df0,#2f6df0);color:#fff;padding:8px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pad{padding:14px}
+table{width:100%;border-collapse:collapse}
+th{background:#eef0fb;color:#3b4270;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:6px 10px;border-top:1px solid #eceef8}
+tr:nth-child(even) td{background:#fafbff}
+.clk{cursor:pointer}.clk:hover td{background:#efeaff}
+.nm{color:var(--violet);font-weight:600}
+.scroll{overflow-x:auto}
+input,select,textarea{font:inherit;border:1px solid #c3c9e2;border-radius:6px;padding:5px 7px;background:#fff;color:inherit;max-width:100%}
+td input,td select{width:100%}td input[type=number]{width:84px}
+input:focus,select:focus,textarea:focus,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+textarea{width:100%;min-height:90px;font-family:Consolas,monospace;font-size:12px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:3px;color:var(--mut);font-size:12px}
+label.ck{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink)}
+.btn{background:linear-gradient(90deg,#6a3df0,#2f6df0);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--violet);border:1px solid var(--violet)}.btn.red{color:#d02b43;border-color:#d02b43}
+.x{background:none;border:0;color:#d02b43;cursor:pointer;font-size:17px}
+.back{color:var(--violet);cursor:pointer;display:inline-block;margin-bottom:10px;font-weight:600}
+.gb{display:inline-block;min-width:38px;text-align:center;padding:3px 9px;border-radius:12px;font-weight:700;color:#fff;background:#8f98b3}
+.gA{background:#1fb26b}.gB{background:#2f6df0}.gC{background:#f2a20f}.gD{background:#f06a2c}.gF{background:#e5384f}
+.hero{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.stars{width:200px;height:40px}
+.tiles{display:flex;gap:12px;flex-wrap:wrap}
+.tile{min-width:110px;padding:8px 14px;border-radius:10px;background:#f4f2ff}.tile b{font-size:26px;display:block;line-height:1.1}.tile small{color:var(--mut)}
+.tile:nth-child(1) b{color:#6a3df0}.tile:nth-child(2) b{color:#2f6df0}.tile:nth-child(3) b{color:#12a5bb}.tile:nth-child(4) b{color:#1fb26b}
+.pg{height:7px;background:#e6e9f6;border-radius:4px;margin-top:4px;min-width:70px;overflow:hidden}.pg i{display:block;height:100%;background:var(--c,#2f6df0);border-radius:4px}.pg.big{height:12px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding:8px 4px 0;overflow-x:auto}
+.bar{flex:0 0 64px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.bar i{width:34px;border-radius:6px 6px 0 0;background:linear-gradient(to top,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa)}
+.bar small{color:var(--mut);font-size:11px;text-align:center;line-height:1.1}
+.warn{color:#a15c00;font-size:12px;padding:6px 14px}
+.empty{padding:22px;color:var(--mut);text-align:center}
+.hint{color:var(--mut);font-size:12px;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:16px}
+.cc{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:0 2px 8px #2f3a8f14;transition:transform .15s,box-shadow .15s}
+.cc:hover{transform:translateY(-3px);box-shadow:0 8px 18px #2f3a8f2e}
+.ban{height:74px;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-weight:600;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 50%,#000))}
+.ban .gb{background:#ffffff38;font-size:15px}
+.cb{padding:10px 14px 14px}.cb h3{margin:0 0 4px;font-size:16px}.cb small{color:var(--mut)}
+.cr{display:flex;justify-content:space-between;align-items:baseline}.cr b{font-size:22px;color:var(--c)}
+.ch{border-radius:12px;padding:16px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 50%,#000));box-shadow:0 4px 14px #2f3a8f30}
+.ch h2{margin:0;font-size:24px}.ch span{opacity:.9}
+.big{display:flex;align-items:center;gap:14px}.big .gb{font-size:26px;padding:6px 16px;background:#ffffff38}.big b{font-size:24px;display:block;line-height:1.1}.big small{display:block;opacity:.9}
+.tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:20px;background:#fff;border:1px solid var(--line);cursor:pointer;font-weight:600;color:var(--mut)}
+.tab.on{background:linear-gradient(90deg,#6a3df0,#2f6df0);color:#fff;border-color:transparent}
+.grp{border-top:5px solid var(--c)}.grp .gh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:color-mix(in srgb,var(--c) 12%,#fff)}
+.grp .gh small{color:var(--mut)}
+.st{display:inline-block;padding:3px 10px;border-radius:12px;font-weight:700;color:#fff}
+.st.ok{background:#1fb26b}.st.mid{background:#2f6df0}.st.hard{background:#f06a2c}.st.no{background:#e5384f}
+.res{margin-top:10px}
+footer{text-align:center;font-size:11px;color:var(--mut);padding:6px 0 22px}
+@media(max-width:600px){.stars{width:150px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Grade Tracker</h1>
+  <div class="hg" id="hg"></div>
+  <button id="bk">Download backup</button>
+  <button id="rs">Restore backup</button>
+  <input type="file" id="rsf" accept=".json" hidden>
+</header>
+<div class="shell"><nav class="side" id="side"></nav><main id="app"></main></div>
+<footer>Developed by Mark Franklin</footer>
+<script>
+const K='gradeTracker.v2',app=document.getElementById('app');
+// Default scale: [minimum %, letter, GPA points]. Editable under "Grading scale".
+const DEF=[[93,'A',4],[90,'A-',3.7],[87,'B+',3.3],[83,'B',3],[80,'B-',2.7],[77,'C+',2.3],[73,'C',2],[70,'C-',1.7],[67,'D+',1.3],[63,'D',1],[60,'D-',0.7],[0,'F',0]];
+const STAR='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z';
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.terms)S={terms:[],scale:DEF.map(r=>r.slice()),v:'tx'};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=()=>S.terms.find(t=>t.id===S.t),C=()=>(T()||{cls:[]}).cls.find(c=>c.id===S.c);
+const allC=()=>S.terms.flatMap(t=>t.cls.map(c=>({t,c})));
+const fmt=p=>p==null?'--':(Math.round(p*100)/100).toFixed(2)+'%',fg=g=>g==null?'--':g.toFixed(2);
+const newCats=()=>[['Homework',20],['Quizzes',10],['Midterm',30],['Final Exam',40]].map(([name,w])=>({id:uid(),name,w,d:0}));
+const maxPts=()=>Math.max(4,...S.scale.map(r=>+r[2]||0));
+
+function calc(c,x){
+  const as=x?c.as.concat([{id:'x',cat:x.cat,e:x.e,p:x.p}]):c.as;let tw=0,sum=0;
+  const cats=c.cats.map(k=>{
+    let l=as.filter(a=>a.cat===k.id&&a.e!==''&&a.p!==''&&+a.p>0);
+    const n=Math.max(0,Math.min(+k.d||0,l.length-1));
+    if(n)l=l.slice().sort((a,b)=>a.e/a.p-b.e/b.p).slice(n);
+    const e=l.reduce((s,a)=>s+ +a.e,0),p=l.reduce((s,a)=>s+ +a.p,0),pct=p?e/p*100:null;
+    if(pct!==null){tw+=+k.w||0;sum+=(+k.w||0)*pct}
+    return{k,pct,e,p,n};
+  });
+  return{cats,pct:tw?sum/tw:null};
+}
+function grd(p){if(p==null)return['--',null];const r=Math.round(p*100)/100,s=S.scale.slice().sort((a,b)=>b[0]-a[0]).find(x=>r>=+x[0]);return s?[s[1],+s[2]]:['F',0]}
+const gbox=l=>`<span class="gb g${l[0]==='-'?'x':l[0]}">${esc(l)}</span>`;
+function gpa(cl){let q=0,n=0,at=0,ea=0;cl.forEach(c=>{const p=grd(calc(c).pct)[1],u=+c.units||0;if(p==null||!u)return;at+=u;if(p>0)ea+=u;if(c.gpa===false)return;q+=p*u;n+=u});return{g:n?q/n:null,at,ea}}
+function stars(g,id){
+  const f=g==null?0:Math.max(0,Math.min(1,g/maxPts())),ps=[0,1,2,3,4].map(i=>`<path transform="translate(${i*24})" d="${STAR}"/>`).join('');
+  return `<svg class="stars" viewBox="0 0 120 24" role="img" aria-label="GPA ${fg(g)}"><defs><linearGradient id="r${id}" gradientUnits="userSpaceOnUse" x1="0" x2="120"><stop offset="0" stop-color="#e53935"/><stop offset=".2" stop-color="#fb8c00"/><stop offset=".4" stop-color="#fdd835"/><stop offset=".6" stop-color="#43a047"/><stop offset=".8" stop-color="#1e88e5"/><stop offset="1" stop-color="#8e24aa"/></linearGradient><clipPath id="c${id}">${ps}</clipPath></defs><g fill="#d5dbe2">${ps}</g><rect width="${f*120}" height="24" fill="url(#r${id})" clip-path="url(#c${id})"/></svg>`;
+}
+const tiles=(a)=>`<div class="tiles">${a.map(([v,l])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
+const welcome=()=>`<div class="card"><div class="hd">Welcome</div><div class="empty">Add your first term in the sidebar (for example Year: Freshman, Term: Fall 2026), then add your classes to it.</div></div>`;
+
+function side(){
+  const yrs=[...new Set(S.terms.map(t=>t.year||'Other'))];
+  return `<a class="nv ${S.v==='tx'?'on':''}" tabindex="0" data-act="nav" data-v="tx">Transcript</a><a class="nv ${S.v==='set'?'on':''}" tabindex="0" data-act="nav" data-v="set">Grading scale</a>`+
+  yrs.map(y=>`<div class="yr">${esc(y)}</div>`+S.terms.filter(t=>(t.year||'Other')===y).map(t=>`<a class="nv ${S.t===t.id&&(S.v==='term'||S.v==='class')?'on':''}" tabindex="0" data-act="term" data-i="${t.id}"><span>${esc(t.name)||'Untitled'}</span><b>${fg(gpa(t.cls).g)}</b></a>`).join('')).join('')+
+  `<div class="add"><div class="yr">Add a term</div><input id="nty" placeholder="Year (e.g. Freshman)" value="${esc((S.terms[S.terms.length-1]||{}).year)}"><input id="ntn" placeholder="Term (e.g. Fall 2026)"><button class="btn" data-act="addTerm">Add term</button></div>`;
+}
+function head(){const g=gpa(S.terms.flatMap(t=>t.cls));return stars(g.g,'hd')+`<span><b>${fg(g.g)}</b> cumulative GPA</span>`}
+
+function viewTx(){
+  if(!S.terms.length)return welcome();
+  const mx=maxPts(),tot=gpa(S.terms.flatMap(t=>t.cls));
+  const bars=S.terms.map(t=>{const g=gpa(t.cls).g;return `<div class="bar"><b>${fg(g)}</b><i style="height:${g==null?0:Math.max(2,g/mx*100*.7)}%"></i><small>${esc(t.name)}</small></div>`}).join('');
+  return `<div class="card"><div class="hd">Cumulative</div><div class="pad hero">${stars(tot.g,'tx')}${tiles([[fg(tot.g),'Cumulative GPA'],[+tot.at.toFixed(2),'Units attempted'],[+tot.ea.toFixed(2),'Units earned']])}</div></div>
+  <div class="card"><div class="hd">GPA by term</div><div class="pad bars">${bars}</div></div>`+
+  S.terms.map((t,i)=>{const g=gpa(t.cls),cu=gpa(S.terms.slice(0,i+1).flatMap(x=>x.cls)).g;
+    return `<div class="card"><div class="hd"><span>${esc(t.year)}: ${esc(t.name)}</span><span>Term GPA ${fg(g.g)} / Cumulative ${fg(cu)}</span></div>${t.cls.length?`<div class="scroll"><table><tr><th>Class</th><th>Units</th><th>Grade</th><th>Percent</th><th>GPA points</th></tr>${t.cls.map(c=>{const r=calc(c),[l,p]=grd(r.pct);return `<tr class="clk" data-act="cls" data-t="${t.id}" data-i="${c.id}"><td class="nm">${esc(c.name)||'Untitled'}</td><td>${esc(c.units)}</td><td>${gbox(l)}</td><td>${fmt(r.pct)}</td><td>${p==null?'--':p.toFixed(2)}${c.gpa===false?' (not in GPA)':''}</td></tr>`}).join('')}</table></div>`:'<div class="empty">No classes in this term.</div>'}</div>`}).join('');
+}
+function viewSet(){
+  return `<div class="card"><div class="hd">Grading scale <span><button class="btn alt" data-act="addRow">+ Row</button> <button class="btn alt" data-act="resetScale">Reset</button></span></div>
+  <div class="scroll"><table><tr><th>Minimum %</th><th>Letter</th><th>GPA points</th><th></th></tr>${S.scale.map((r,i)=>`<tr><td><input type="number" step="any" data-t="sm" data-i="${i}" value="${esc(r[0])}"></td><td><input data-t="sn" data-i="${i}" value="${esc(r[1])}" style="width:80px"></td><td><input type="number" step="any" min="0" data-t="sp" data-i="${i}" value="${esc(r[2])}"></td><td><button class="x" data-act="delRow" data-i="${i}" aria-label="Delete row">&times;</button></td></tr>`).join('')}</table></div>
+  <div class="hint" style="padding:0 12px 10px">Rows are matched from the highest minimum down. GPA is unweighted: each class counts its units times its points.</div></div>`;
+}
+const PAL=['#6a3df0','#2f6df0','#12b5cb','#1fb26b','#f2a20f','#f06a2c','#e5384f','#d63aa8'];
+const col=c=>c.color||PAL[[...c.id].reduce((s,h)=>s+h.charCodeAt(0),0)%PAL.length];
+function viewTerm(){
+  const t=T(),g=gpa(t.cls),cu=gpa(S.terms.slice(0,S.terms.indexOf(t)+1).flatMap(x=>x.cls)).g;
+  const cards=t.cls.map(c=>{const r=calc(c),[l,p]=grd(r.pct),n=c.as.filter(a=>a.e===''&&+a.p>0).length;
+    return `<div class="cc" style="--c:${col(c)}" tabindex="0" data-act="cls" data-i="${c.id}"><div class="ban"><span>${esc(c.units)} units</span>${gbox(l)}</div><div class="cb"><h3>${esc(c.name)||'Untitled'}</h3><div class="cr"><b>${fmt(r.pct)}</b><small>${c.gpa===false?'Not in GPA':'GPA '+(p==null?'--':p.toFixed(2))}</small></div><div class="pg" style="--c:${col(c)}"><i style="width:${Math.min(100,r.pct||0)}%"></i></div><small>${c.as.length} assignments, ${n} upcoming</small></div></div>`}).join('');
+  return `<div class="card"><div class="hd">Term summary</div><div class="pad hero">${stars(g.g,'th')}${tiles([[fg(g.g),'Term GPA'],[fg(cu),'Cumulative GPA'],[+g.at.toFixed(2),'Units attempted'],[+g.ea.toFixed(2),'Units earned']])}</div></div>
+  ${t.cls.length?`<div class="grid">${cards}</div>`:'<div class="card"><div class="empty">No classes yet. Add one below.</div></div>'}
+  <div class="card"><div class="hd">Add a class</div><div class="pad row"><label>Name<input id="nn" placeholder="e.g. Calculus I"></label><label>Units<input id="nu" type="number" step="any" min="0" value="3" style="width:80px"></label>
+  <label>Categories from<select id="ncs"><option value="d">Default categories</option>${allC().map(x=>`<option value="${x.c.id}">${esc(x.t.name)} - ${esc(x.c.name)}</option>`).join('')}</select></label><button class="btn" data-act="addClass">Add class</button></div></div>
+  <div class="card"><div class="hd">Term</div><div class="pad row"><label>Year<input data-t="ty" data-i="${t.id}" value="${esc(t.year)}"></label><label>Term<input data-t="tn" data-i="${t.id}" value="${esc(t.name)}"></label><button class="btn alt red" data-act="delTerm" style="margin-left:auto">Delete term</button></div></div>`;
+}
+const tScores=(c,r)=>r.cats.map(({k,pct,e,p:pp},i)=>{const as=c.as.filter(a=>a.cat===k.id);
+  return `<div class="card grp" style="--c:${PAL[i%PAL.length]}"><div class="gh"><span><b>${esc(k.name)}</b> <small>${+k.w||0}% of grade${+k.d>0?', drops lowest '+k.d:''}</small></span><span><b>${fmt(pct)}</b> <small>${pp?`${+e.toFixed(2)} / ${+pp.toFixed(2)} pts`:'no grades yet'}</small> <button class="btn alt" data-act="addA" data-i="${k.id}">+ Add</button></span></div>${as.length?`<div class="scroll"><table><tr><th>Assignment</th><th>Score</th><th>Out of</th><th>Grade</th><th>Category</th><th></th></tr>${as.map(a=>{const has=a.e!==''&&+a.p>0,q=has?a.e/a.p*100:null;
+    return `<tr><td><input data-t="an" data-i="${a.id}" value="${esc(a.n)}"></td><td><input type="number" step="any" min="0" data-t="ae" data-i="${a.id}" value="${esc(a.e)}"></td><td><input type="number" step="any" min="0" data-t="ap" data-i="${a.id}" value="${esc(a.p)}"></td><td>${has?`<span class="gb g${grd(q)[0][0]}">${fmt(q)}</span>`:'<span class="gb">Upcoming</span>'}</td><td><select data-t="ac" data-i="${a.id}">${c.cats.map(z=>`<option value="${z.id}" ${a.cat===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></td><td><button class="x" data-act="delA" data-i="${a.id}" aria-label="Delete assignment">&times;</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">Nothing here yet.</div>'}</div>`}).join('')||'<div class="card"><div class="empty">Add a category in Setup first.</div></div>';
+function tTargets(c,r,sorted,cur){
+  const tg=c.tg=c.tg||{s:'all',cat:'',p:100},un=c.as.filter(a=>a.e===''&&+a.p>0);
+  let s=tg.s;if(s==='all'&&!un.length)s='new';if(s!=='all'&&s!=='new'&&!un.some(a=>a.id===s))s=un.length?'all':'new';
+  const cat=c.cats.some(k=>k.id===tg.cat)?tg.cat:(c.cats[0]||{}).id,P=+tg.p||0,ids=new Set(s==='all'?un.map(a=>a.id):s==='new'?[]:[s]);
+  const mk=q=>{const as=c.as.map(a=>ids.has(a.id)?{...a,e:q*a.p}:a);if(s==='new'&&cat&&P>0)as.push({id:'x',cat,e:q*P,p:P});return{...c,as}};
+  const pts=s==='new'?P:un.filter(a=>ids.has(a.id)).reduce((z,a)=>z+ +a.p,0),f=q=>calc(mk(q)).pct;
+  const rows=sorted.filter(x=>+x[0]>0).map(x=>{const t=+x[0];let q;
+    if(f(0)>=t)q=0;else if(!(f(1)>=t))q=Infinity;else{let lo=0,hi=1;for(let i=0;i<40;i++){const m=(lo+hi)/2;f(m)>=t?hi=m:lo=m}q=hi}
+    const no=q===Infinity,lock=q===0;
+    return `<tr><td>${gbox(x[1])}${x[1]===cur?' <small>current</small>':''}</td><td>${t}%</td><td>${lock?'<span class="st ok">Locked in</span>':no?`<span class="st no">Out of reach</span> <small>max ${fmt(f(1))}</small>`:`<span class="st ${q>.9?'hard':'mid'}">Need ${fmt(q*100)}</span> <small>${+(q*pts).toFixed(2)} of ${+pts.toFixed(2)} pts</small>`}</td><td style="width:28%"><div class="pg big" style="--c:${no?'#e5384f':lock?'#1fb26b':col(c)}"><i style="width:${no?100:lock?100:q*100}%"></i></div></td></tr>`}).join('');
+  return `<div class="card"><div class="hd">What do I need?</div><div class="pad"><div class="row"><label>If I score on<select data-t="ts"><option value="all" ${s==='all'?'selected':''} ${un.length?'':'disabled'}>All upcoming work (${un.length})</option>${un.map(a=>`<option value="${a.id}" ${s===a.id?'selected':''}>${esc(a.n)||'Untitled'} (${+a.p} pts)</option>`).join('')}<option value="new" ${s==='new'?'selected':''}>A new assignment</option></select></label>${s==='new'?`<label>Category<select data-t="tcat">${c.cats.map(k=>`<option value="${k.id}" ${k.id===cat?'selected':''}>${esc(k.name)}</option>`).join('')}</select></label><label>Points possible<input type="number" step="any" min="0" data-t="tpt" value="${esc(tg.p)}" style="width:100px"></label>`:''}</div>
+  <p class="hint">Shows the score you need on that work, with everything else as it stands, to finish at each grade. For several assignments, the percent is what you&rsquo;d need on average across all of them. Add upcoming work in Scores with a blank score.</p></div>
+  <div class="scroll"><table><tr><th>Grade</th><th>Class %</th><th>You need</th><th></th></tr>${rows}</table></div></div>`;
+}
+const tSetup=(c,r)=>{const tw=c.cats.reduce((s,k)=>s+(+k.w||0),0);
+  return `<div class="card"><div class="hd">Class settings</div><div class="pad row"><label>Name<input data-t="cn" value="${esc(c.name)}"></label><label>Units<input type="number" step="any" min="0" data-t="cu" value="${esc(c.units)}" style="width:80px"></label><label>Color<input type="color" data-t="cl" value="${col(c)}" style="padding:0;height:32px;width:50px"></label><label class="ck"><input type="checkbox" data-t="cg" ${c.gpa===false?'':'checked'}> Counts toward GPA</label><button class="btn alt red" data-act="delClass" style="margin-left:auto">Delete class</button></div></div>
+  <div class="card"><div class="hd">Grade categories <button class="btn alt" data-act="addCat">+ Category</button></div><div class="scroll"><table><tr><th>Category</th><th>Weight %</th><th>Drop lowest</th><th>Score</th><th>Points</th><th></th></tr>
+  ${r.cats.map(({k,pct,e,p:pp})=>`<tr><td><input data-t="kn" data-i="${k.id}" value="${esc(k.name)}"></td><td><input type="number" step="any" min="0" data-t="kw" data-i="${k.id}" value="${esc(k.w)}"></td><td><input type="number" step="1" min="0" data-t="kd" data-i="${k.id}" value="${esc(k.d||0)}"></td><td>${fmt(pct)}</td><td>${pp?`${+e.toFixed(2)} / ${+pp.toFixed(2)}`:'--'}</td><td><button class="x" data-act="delCat" data-i="${k.id}" aria-label="Delete category">&times;</button></td></tr>`).join('')}</table></div>
+  <div class="warn">${tw===100?'':`Weights total ${+tw.toFixed(2)}%. `}Categories with no graded work are left out and the rest are rescaled.</div></div>`};
+const tIO=()=>`<div class="card"><div class="hd">Import &amp; export</div><div class="pad"><textarea id="imp" placeholder="Name, Category, Earned, Possible&#10;HW 1, Homework, 18, 20&#10;Midterm, Midterm, 87, 100"></textarea>
+  <p class="hint">Paste rows from a spreadsheet or CSV: name, category, earned, possible. A header row is skipped. Categories that don&rsquo;t exist yet are created with weight 0, so set their weights in Setup.</p>
+  <div class="row"><button class="btn" data-act="doImport">Import rows</button><input type="file" id="csvf" accept=".csv,.tsv,.txt"><button class="btn alt" data-act="exportCsv">Export CSV</button></div></div></div>`;
+function viewClass(){
+  const c=C(),r=calc(c),[l,p]=grd(r.pct),tab=S.ct||'sc',sorted=S.scale.slice().sort((a,b)=>b[0]-a[0]),pr=Math.round((r.pct||0)*100)/100,nx=r.pct==null?null:sorted.slice().reverse().find(x=>+x[0]>pr);
+  const body={sc:()=>tScores(c,r),tg:()=>tTargets(c,r,sorted,l),su:()=>tSetup(c,r),io:tIO}[tab]();
+  return `<a class="back" tabindex="0" data-act="back">&lsaquo; ${esc(T().name)}</a>
+  <div class="ch" style="--c:${col(c)}"><div><h2>${esc(c.name)||'Untitled'}</h2><span>${esc(T().year)} ${esc(T().name)}, ${esc(c.units)} units${c.gpa===false?', not in GPA':''}</span></div>
+  <div class="big">${gbox(l)}<div><b>${fmt(r.pct)}</b><small>${nx?fmt(+nx[0]-pr)+' to reach '+esc(nx[1]):r.pct==null?'No grades yet':'Top grade reached'}</small></div><div><b>${p==null?'--':p.toFixed(2)}</b><small>GPA points</small></div></div></div>
+  <div class="tabs">${[['sc','Scores'],['tg','Grade targets'],['su','Setup'],['io','Import & export']].map(([k,n])=>`<a class="tab ${tab===k?'on':''}" tabindex="0" data-act="ctab" data-v="${k}">${n}</a>`).join('')}</div>${body}`;
+}
+
+function render(f){
+  if((S.v==='term'||S.v==='class')&&!T())S.v='tx';
+  if(S.v==='class'&&!C())S.v='term';
+  const t=f&&f.dataset&&f.dataset.t,i=f&&f.dataset.i,pos=f&&f.selectionStart;
+  document.getElementById('hg').innerHTML=head();document.getElementById('side').innerHTML=side();
+  app.innerHTML={tx:viewTx,set:viewSet,term:viewTerm,class:viewClass}[S.v]();
+  if(t){const n=document.querySelector(`[data-t="${t}"]`+(i?`[data-i="${i}"]`:''));if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+}
+document.querySelector('.shell').addEventListener('input',e=>{
+  const el=e.target,d=el.dataset;if(!d.t||d.act||d.t==='cl')return;
+  const v=el.type==='checkbox'?el.checked:el.value,c=C(),k=()=>c.cats.find(x=>x.id===d.i),a=()=>c.as.find(x=>x.id===d.i),r=()=>S.scale[d.i],tm=()=>S.terms.find(x=>x.id===d.i);
+  ({cn:()=>c.name=v,cu:()=>c.units=v,cg:()=>c.gpa=v,kn:()=>k().name=v,kw:()=>k().w=v,kd:()=>k().d=v,an:()=>a().n=v,ac:()=>a().cat=v,ae:()=>a().e=v,ap:()=>a().p=v,tn:()=>tm().name=v,ty:()=>tm().year=v,sm:()=>r()[0]=v,sn:()=>r()[1]=v,sp:()=>r()[2]=v,ts:()=>c.tg.s=v,tcat:()=>c.tg.cat=v,tpt:()=>c.tg.p=v})[d.t]();
+  save();render(el);
+});
+document.querySelector('.shell').addEventListener('change',e=>{
+  if(e.target.dataset.t==='cl'){C().color=e.target.value;save();render();return}
+  if(e.target.id!=='csvf'||!e.target.files[0])return;
+  const r=new FileReader();r.onload=()=>{document.getElementById('imp').value=r.result};r.readAsText(e.target.files[0]);
+});
+function doImport(txt){
+  const c=C();let n=0;
+  txt.split(/\r?\n/).forEach(line=>{
+    const p=line.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(s=>s.trim().replace(/^"|"$/g,''));
+    if(p.length<4)return;const e=parseFloat(p[2]),q=parseFloat(p[3]);if(isNaN(q))return;
+    let k=c.cats.find(x=>x.name.toLowerCase()===p[1].toLowerCase());
+    if(!k){k={id:uid(),name:p[1]||'Uncategorized',w:0,d:0};c.cats.push(k)}
+    c.as.push({id:uid(),n:p[0],cat:k.id,e:isNaN(e)?'':e,p:q});n++;
+  });
+  return n;
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+document.querySelector('.shell').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const d=b.dataset,c=C(),val=id=>document.getElementById(id).value;
+  switch(d.act){
+    case'nav':S.v=d.v;break;
+    case'term':S.t=d.i;S.v='term';break;
+    case'cls':if(d.t)S.t=d.t;S.c=d.i;S.ct='sc';S.v='class';break;
+    case'ctab':S.ct=d.v;break;
+    case'back':S.v='term';break;
+    case'addTerm':{const n=val('ntn').trim();if(!n){document.getElementById('ntn').focus();return}const x={id:uid(),name:n,year:val('nty').trim(),cls:[]};S.terms.push(x);S.t=x.id;S.v='term';break}
+    case'delTerm':if(!confirm('Delete this term and all its classes?'))return;S.terms=S.terms.filter(x=>x.id!==S.t);S.v='tx';break;
+    case'addClass':{const n=val('nn').trim();if(!n){document.getElementById('nn').focus();return}
+      const s=val('ncs'),src=allC().find(x=>x.c.id===s),x={id:uid(),name:n,units:val('nu')||0,gpa:true,color:PAL[allC().length%PAL.length],cats:src?src.c.cats.map(k=>({...k,id:uid()})):newCats(),as:[]};T().cls.push(x);S.c=x.id;S.ct='su';S.v='class';break}
+    case'delClass':if(!confirm('Delete this class and all its assignments?'))return;T().cls=T().cls.filter(x=>x!==c);S.v='term';break;
+    case'addCat':c.cats.push({id:uid(),name:'New category',w:0,d:0});break;
+    case'delCat':if(c.as.some(a=>a.cat===d.i)&&!confirm('Delete this category and its assignments?'))return;c.cats=c.cats.filter(k=>k.id!==d.i);c.as=c.as.filter(a=>a.cat!==d.i);break;
+    case'addA':if(!c.cats.length){alert('Add a category first.');return}c.as.push({id:uid(),n:'',cat:d.i||c.cats[0].id,e:'',p:''});break;
+    case'delA':c.as=c.as.filter(a=>a.id!==d.i);break;
+    case'doImport':if(!doImport(val('imp'))){alert('No rows found. Use: name, category, earned, possible');return}break;
+    case'exportCsv':download((c.name||'class')+'.csv','Name,Category,Earned,Possible\n'+c.as.map(a=>[a.n,(c.cats.find(k=>k.id===a.cat)||{}).name,a.e,a.p].map(s=>`"${String(s??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');return;
+    case'addRow':S.scale.push([0,'',0]);break;
+    case'delRow':S.scale.splice(+d.i,1);break;
+    case'resetScale':if(!confirm('Reset the grading scale to the default?'))return;S.scale=DEF.map(r=>r.slice());break;
+  }
+  save();render();
+});
+document.querySelector('.shell').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.nv,.tab,.cc,.back'))e.target.click()});
+document.getElementById('bk').onclick=()=>download('grade-tracker-backup.json',JSON.stringify(S),'application/json');
+document.getElementById('rs').onclick=()=>document.getElementById('rsf').click();
+document.getElementById('rsf').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.terms)throw 0;S=x;S.v='tx';S.scale=S.scale||DEF.map(r=>r.slice());save();render()}catch(err){alert('That file isn\u2019t a valid backup.')}};r.readAsText(f);
+};
+render();
+</script>
+</body>
+</html>
